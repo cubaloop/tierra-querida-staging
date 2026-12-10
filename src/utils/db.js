@@ -450,19 +450,23 @@ export const saveDish = async (dish) => {
   write(DISHES_KEY, dishes);
 
   if (isSupabaseConfigured) {
-    const dbDish = {
-      id: dish.id,
-      name: dish.name,
-      price: Number(dish.price),
-      category: dish.category,
-      description: dish.description || "",
-      image: dish.image || "",
-      tags: Array.isArray(dish.tags) ? dish.tags.join(",") : (dish.tags || ""),
-      options_title: dish.optionsTitle || "",
-      options_choices: dish.optionsChoices || ""
-    };
-    const { error } = await supabase.from("dishes").upsert(dbDish);
-    if (error) console.error("Error upserting dish to Supabase:", error);
+    try {
+      const dbDish = {
+        id: dish.id,
+        name: dish.name,
+        price: Number(dish.price),
+        category: dish.category,
+        description: dish.description || "",
+        image: dish.image || "",
+        tags: Array.isArray(dish.tags) ? dish.tags.join(",") : (dish.tags || ""),
+        options_title: dish.optionsTitle || "",
+        options_choices: dish.optionsChoices || ""
+      };
+      const { error } = await supabase.from("dishes").upsert(dbDish);
+      if (error) console.error("Error upserting dish to Supabase:", error);
+    } catch (err) {
+      console.error("Network error upserting dish to Supabase:", err);
+    }
   }
   return dish;
 };
@@ -478,8 +482,12 @@ export const deleteDish = async (id) => {
   write(DISHES_KEY, filtered);
 
   if (isSupabaseConfigured) {
-    const { error } = await supabase.from("dishes").delete().eq("id", idStr);
-    if (error) console.error("Error deleting dish from Supabase:", error);
+    try {
+      const { error } = await supabase.from("dishes").delete().eq("id", idStr);
+      if (error) console.error("Error deleting dish from Supabase:", error);
+    } catch (err) {
+      console.error("Network error deleting dish from Supabase:", err);
+    }
   }
 };
 
