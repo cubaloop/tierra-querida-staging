@@ -36,6 +36,7 @@ export const RESTAURANT_INFO = {
 };
 
 export const CATEGORIES = [
+  { id: "diciembre", name: "Diciembre", subtitle: "Especiales de Diciembre" },
   { id: "desayunos", name: "Desayunos", subtitle: "Breakfast Classics" },
   { id: "entradas", name: "Entradas", subtitle: "Small Plates & Starters" },
   { id: "fuertes", name: "Almuerzos Especiales", subtitle: "Colombian Specialty Mains" },

@@ -290,6 +290,7 @@ export default function AdminPanel({
 export const RESTAURANT_INFO = ${JSON.stringify(info, null, 2)};
 
 export const CATEGORIES = [
+  { id: "diciembre", name: "Diciembre", subtitle: "Especiales de Diciembre" },
   { id: "desayunos", name: "Desayunos", subtitle: "Breakfast Classics" },
   { id: "entradas", name: "Entradas", subtitle: "Small Plates & Starters" },
   { id: "fuertes", name: "Almuerzos Especiales", subtitle: "Colombian Specialty Mains" },
@@ -1296,16 +1297,23 @@ export const INITIAL_PROMOTIONS = ${JSON.stringify(currentPromos, null, 2)};
                             </option>
                           ))}
                         </select>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-primary mt-2 block">
+                          + O crear una categoría nueva
+                        </label>
                         <input
                           type="text"
-                          placeholder="O escribe una categoría nueva aquí (ej. postres, cocteles)..."
+                          placeholder="Escribe el nombre (ej. Diciembre, Postres, Cócteles)..."
                           value={dishForm.category}
                           onChange={(e) => {
                             const raw = e.target.value;
-                            const catId = raw.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+                            const catId = raw
+                              .normalize("NFD")
+                              .replace(/[\u0300-\u036f]/g, "")
+                              .toLowerCase()
+                              .replace(/[^a-z0-9-]/g, "-");
                             setDishForm((prev) => ({ ...prev, category: catId }));
                           }}
-                          className="bg-background border border-outline-variant/30 text-on-surface px-3 py-2 text-xs rounded-sm outline-none mt-1 font-mono placeholder:font-sans"
+                          className="bg-background border border-primary/40 text-on-surface px-3 py-2 text-xs rounded-sm outline-none focus:border-primary font-mono placeholder:font-sans"
                         />
                       </div>
 
