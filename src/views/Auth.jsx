@@ -19,7 +19,7 @@ export default function Auth({ setView, onLoginSuccess }) {
     setSuccess("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess("");
@@ -33,7 +33,7 @@ export default function Auth({ setView, onLoginSuccess }) {
     try {
       if (isLogin) {
         // Login
-        const user = loginUser(email, password);
+        const user = await loginUser(email, password);
         setSuccess(`¡Bienvenido de nuevo, ${user.name}!`);
         setTimeout(() => {
           onLoginSuccess(user);
@@ -45,7 +45,7 @@ export default function Auth({ setView, onLoginSuccess }) {
         }, 1000);
       } else {
         // Register
-        registerUser(email, password, name, phone, address);
+        await registerUser(email, password, name, phone, address);
         setSuccess("Registro completado con éxito. Ya puedes iniciar sesión.");
         setTimeout(() => {
           setIsLogin(true);

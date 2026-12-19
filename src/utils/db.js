@@ -510,30 +510,91 @@ export const getUsers = () => {
   return read(USERS_KEY, []);
 };
 
-export const registerUser = (email, password, name, phone = "", address = "") => {
+export const registerUser = async (email, password, name, phone = "", address = "") => {
+  const cleanEmail = email.toLowerCase().trim();
   const users = getUsers();
-  const exists = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-  if (exists) {
+  const existsLocal = users.find(u => u.email.toLowerCase().trim() === cleanEmail);
+
+  if (isSupabaseConfigured) {
+    try {
+      const { data: existingRemote } = await supabase
+        .from("users")
+        .select("email")
+        .eq("email", cleanEmail)
+        .maybeSingle();
+      if (existingRemote) {
+        throw new Error("El correo electrónico ya está registrado.");
+      }
+    } catch (e) {
+      if (e.message && e.message.includes("ya está registrado")) throw e;
+      console.warn("Notice checking remote user:", e);
+    }
+  } else if (existsLocal) {
     throw new Error("El correo electrónico ya está registrado.");
   }
+
   const newUser = {
-    email: email.toLowerCase(),
+    email: cleanEmail,
     password,
-    name,
+    name: name.trim(),
     role: "customer",
-    phone,
-    address
+    phone: (phone || "").trim(),
+    address: (address || "").trim()
   };
-  users.push(newUser);
+
+  const localIdx = users.findIndex(u => u.email.toLowerCase().trim() === cleanEmail);
+  if (localIdx !== -1) users[localIdx] = newUser;
+  else users.push(newUser);
   write(USERS_KEY, users);
+
+  if (isSupabaseConfigured) {
+    try {
+      await supabase.from("users").upsert(newUser);
+    } catch (e) {
+      console.warn("Notice saving user to Supabase:", e);
+    }
+  }
+
   return newUser;
 };
 
-export const loginUser = (email, password) => {
+export const loginUser = async (email, password) => {
+  const cleanEmail = email.toLowerCase().trim();
   const users = getUsers();
-  const user = users.find(
-    u => u.email.toLowerCase().trim() === email.toLowerCase().trim() && u.password === password
+
+  // 1. Check local cache first (includes admin and previously synced users)
+  let user = users.find(
+    u => u.email.toLowerCase().trim() === cleanEmail && u.password === password
   );
+
+  // 2. If not found locally, check Supabase cloud (cross-device / cross-browser login)
+  if (!user && isSupabaseConfigured) {
+    try {
+      const { data: remoteUser, error } = await supabase
+        .from("users")
+        .select("*")
+        .eq("email", cleanEmail)
+        .maybeSingle();
+
+      if (!error && remoteUser && remoteUser.password === password) {
+        user = {
+          email: remoteUser.email,
+          password: remoteUser.password,
+          name: remoteUser.name || "",
+          role: remoteUser.role || "customer",
+          phone: remoteUser.phone || "",
+          address: remoteUser.address || ""
+        };
+        const idx = users.findIndex(u => u.email.toLowerCase().trim() === cleanEmail);
+        if (idx !== -1) users[idx] = user;
+        else users.push(user);
+        write(USERS_KEY, users);
+      }
+    } catch (e) {
+      console.warn("Notice fetching user from Supabase:", e);
+    }
+  }
+
   if (!user) {
     throw new Error("Usuario/correo o contraseña incorrectos.");
   }
