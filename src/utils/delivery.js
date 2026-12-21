@@ -12,7 +12,7 @@ export const DEFAULT_DELIVERY_RATES = [
   { minKm: 12, maxKm: 20, fee: 25 },
 ];
 
-export const DEFAULT_MAX_DELIVERY_KM = 20;
+export const DEFAULT_MAX_DELIVERY_KM = 9999; // Sin límite de distancia dentro de Dubái
 export const DEFAULT_FREE_DELIVERY_MIN = 0; // AED minimum for free delivery (0 = disabled)
 
 // ─── Haversine distance formula (km) ────────────────────────────
@@ -38,9 +38,7 @@ export const haversineDistanceKm = (lat1, lng1, lat2, lng2) => {
 // ─── Get delivery fee from distance & rates ──────────────────────
 // Returns: { fee: number, outOfRange: boolean, distanceKm: number }
 export const getDeliveryFeeForDistance = (distanceKm, rates = DEFAULT_DELIVERY_RATES, maxKm = DEFAULT_MAX_DELIVERY_KM, freeMin = DEFAULT_FREE_DELIVERY_MIN, subtotal = 0) => {
-  if (distanceKm > maxKm) {
-    return { fee: 0, outOfRange: true, distanceKm };
-  }
+  // Sin límite de rango: nunca bloquear pedidos por distancia en Dubái
 
   // Free delivery threshold
   if (freeMin > 0 && subtotal >= freeMin) {
