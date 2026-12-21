@@ -9,7 +9,8 @@ export const DEFAULT_DELIVERY_RATES = [
   { minKm: 0,  maxKm: 3,  fee: 10 },
   { minKm: 3,  maxKm: 7,  fee: 15 },
   { minKm: 7,  maxKm: 12, fee: 20 },
-  { minKm: 12, maxKm: 20, fee: 25 },
+  { minKm: 12, maxKm: 26, fee: 25 },
+  { minKm: 26, maxKm: 9999, fee: 30 },
 ];
 
 export const DEFAULT_MAX_DELIVERY_KM = 9999; // Sin límite de distancia dentro de Dubái
@@ -54,7 +55,12 @@ export const getDeliveryFeeForDistance = (distanceKm, rates = DEFAULT_DELIVERY_R
     return { fee: tier.fee, outOfRange: false, distanceKm };
   }
 
-  // If beyond last tier but within maxKm, use last tier fee
+  // Si supera los 26 km (ej. Palm Jumeirah, zonas lejanas), tarifa fija de 30 AED
+  if (distanceKm >= 26) {
+    return { fee: 30, outOfRange: false, distanceKm };
+  }
+
+  // If beyond last tier, use last tier fee
   const lastTier = [...rates].sort((a, b) => b.maxKm - a.maxKm)[0];
   return { fee: lastTier ? lastTier.fee : 25, outOfRange: false, distanceKm };
 };
